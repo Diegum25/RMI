@@ -9,7 +9,7 @@
 #include <SDL3/SDL_thread.h>
 #include <SDL3/SDL_video.h>
 
-SDL_Mutex * mut;
+SDL_Mutex* mut = {0};
 
 int RMI_I_Update(void* data){ // This is not on the main thread
     const float tickPace = (1.0f/64.0f);
@@ -34,7 +34,7 @@ int RMI_I_Update(void* data){ // This is not on the main thread
 
 void RMI_I_Draw(){ // This is on the main thread
     const Uint64 framePaceNS = (g_globals.framePace) * 1000000000;
-    SDL_Event* events = SDL_calloc(sizeof(SDL_Event), 32);
+    SDL_Event* events = SDL_calloc(32, sizeof(SDL_Event));
     while(g_globals.running){
         Uint64 start = SDL_GetTicksNS();
         SDL_LockMutex(mut);

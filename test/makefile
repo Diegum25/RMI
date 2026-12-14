@@ -1,22 +1,28 @@
 #!/usr/bin/make
 
-TESTFILES = src/main.c
+FILES = src/main.c
 
-CFLAGS = -Wall -I../include -I../build/glad/include -Iinclude -lSDL3 -L../build -Wl,-rpath,'$$ORIGIN' -lrmi
+CFLAGS = -Wall -Wextra -g -ggdb
+LFLAGS = -I../include -I../build/glad/include -lSDL3 -L../build -Wl,-rpath,'$$ORIGIN' -lrmi -lglad
 
-all: build
+.PHONY: all
 
-dir:
+all: build/test
+
+build:
 	mkdir -p build
 
-link: dir
-	ln -srf  ../build/librmi.so build/librmi.so 
+../build/librmi.so:
+	$(MAKE) -C .. all
 
-build: link # Linking sdl3 here in the meanwhile but the goal is to not do so. it gets linked to rmi anyways.
-	gcc $(CFLAGS) $(TESTFILES) -obuild/test
+../build/libglad.so:
+	$(MAKE) -C .. all
 
-clean:
-	rm -r build/*
+build/librmi.so: ../build/librmi.so| build
+	cp $< $@
 
-force:
-	gcc $(CFLAGS) $(TESTFILES) -obuild/test
+build/libglad.so: ../build/libglad.so | build
+	cp $< $@
+
+build/test: $(FILES) build/librmi.so build/libglad.so | build
+	gcc $(CFLAGS) $(FILES) $(LFLAGS) -o$@
